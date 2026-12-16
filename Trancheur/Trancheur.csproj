@@ -1,0 +1,105 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Trancheur - complément SolidWorks 2021 à 2025
+    Une seule DLL (Trancheur.dll), .NET Framework 4.8, x64.
+    Auteur : Phoebus du F.L.A.L.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Trancheur</RootNamespace>
+    <AssemblyName>Trancheur</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.5</Version>
+    <Authors>Phoebus du F.L.A.L.</Authors>
+    <Product>Trancheur SolidWorks</Product>
+    <Description>Découpe une pièce SolidWorks en tranches (fonction Scinder), sauvegarde et pannelisation.</Description>
+    <Copyright>Phoebus du F.L.A.L.</Copyright>
+
+    <!-- La DLL compilée est copiée directement dans le dossier Deploy à la racine du ZIP -->
+    <OutputPath>..\..\Deploy\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- ==================================================================
+       Recherche automatique des DLL d'interopérabilité SolidWorks
+       (SolidWorks.Interop.sldworks / swconst / swpublished).
+       Le premier dossier trouvé est retenu :
+         1. src\lib\  (copie des 3 DLL : toujours prioritaire)
+         2. dossier d'installation lu dans le registre (SOLIDWORKS 2025 → 2021),
+            sous-dossier api\redist puis racine
+         3. chemins habituels sur C:\ et D:\
+       ================================================================== -->
+  <PropertyGroup>
+    <_SwLib>$(MSBuildProjectDirectory)\..\lib</_SwLib>
+    <_SwDll>SolidWorks.Interop.sldworks.dll</_SwDll>
+
+    <_SwReg2025>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\SolidWorks\SOLIDWORKS 2025\Setup', 'SolidWorks Folder', null, RegistryView.Registry64))</_SwReg2025>
+    <_SwReg2024>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\SolidWorks\SOLIDWORKS 2024\Setup', 'SolidWorks Folder', null, RegistryView.Registry64))</_SwReg2024>
+    <_SwReg2023>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\SolidWorks\SOLIDWORKS 2023\Setup', 'SolidWorks Folder', null, RegistryView.Registry64))</_SwReg2023>
+    <_SwReg2022>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\SolidWorks\SOLIDWORKS 2022\Setup', 'SolidWorks Folder', null, RegistryView.Registry64))</_SwReg2022>
+    <_SwReg2021>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\SolidWorks\SOLIDWORKS 2021\Setup', 'SolidWorks Folder', null, RegistryView.Registry64))</_SwReg2021>
+    <_SwReg2025>$(_SwReg2025.TrimEnd('\'))</_SwReg2025>
+    <_SwReg2024>$(_SwReg2024.TrimEnd('\'))</_SwReg2024>
+    <_SwReg2023>$(_SwReg2023.TrimEnd('\'))</_SwReg2023>
+    <_SwReg2022>$(_SwReg2022.TrimEnd('\'))</_SwReg2022>
+    <_SwReg2021>$(_SwReg2021.TrimEnd('\'))</_SwReg2021>
+
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And Exists('$(_SwLib)\$(_SwDll)')">$(_SwLib)</SolidWorksApiPath>
+
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2025)' != '' And Exists('$(_SwReg2025)\api\redist\$(_SwDll)')">$(_SwReg2025)\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2025)' != '' And Exists('$(_SwReg2025)\$(_SwDll)')">$(_SwReg2025)</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2024)' != '' And Exists('$(_SwReg2024)\api\redist\$(_SwDll)')">$(_SwReg2024)\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2024)' != '' And Exists('$(_SwReg2024)\$(_SwDll)')">$(_SwReg2024)</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2023)' != '' And Exists('$(_SwReg2023)\api\redist\$(_SwDll)')">$(_SwReg2023)\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2023)' != '' And Exists('$(_SwReg2023)\$(_SwDll)')">$(_SwReg2023)</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2022)' != '' And Exists('$(_SwReg2022)\api\redist\$(_SwDll)')">$(_SwReg2022)\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2022)' != '' And Exists('$(_SwReg2022)\$(_SwDll)')">$(_SwReg2022)</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2021)' != '' And Exists('$(_SwReg2021)\api\redist\$(_SwDll)')">$(_SwReg2021)\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And '$(_SwReg2021)' != '' And Exists('$(_SwReg2021)\$(_SwDll)')">$(_SwReg2021)</SolidWorksApiPath>
+
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And Exists('C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist\$(_SwDll)')">C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And Exists('C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\$(_SwDll)')">C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And Exists('D:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist\$(_SwDll)')">D:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist</SolidWorksApiPath>
+    <SolidWorksApiPath Condition="'$(SolidWorksApiPath)' == '' And Exists('D:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\$(_SwDll)')">D:\Program Files\SOLIDWORKS Corp\SOLIDWORKS</SolidWorksApiPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!-- Interop SolidWorks : Embed Interop Types = false, Copie locale = true -->
+  <ItemGroup>
+    <Reference Include="SolidWorks.Interop.sldworks">
+      <HintPath>$(SolidWorksApiPath)\SolidWorks.Interop.sldworks.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SolidWorks.Interop.swconst">
+      <HintPath>$(SolidWorksApiPath)\SolidWorks.Interop.swconst.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SolidWorks.Interop.swpublished">
+      <HintPath>$(SolidWorksApiPath)\SolidWorks.Interop.swpublished.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Message clair si les DLL ne sont pas trouvées, et rappel du dossier utilisé -->
+  <Target Name="TrancheurCheckInterop" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(SolidWorksApiPath)' == '' Or !Exists('$(SolidWorksApiPath)\$(_SwDll)')"
+           Text="DLL SolidWorks introuvables. Lancez src\copier_dll_solidworks.bat, ou copiez SolidWorks.Interop.sldworks.dll, SolidWorks.Interop.swconst.dll et SolidWorks.Interop.swpublished.dll dans le dossier src\lib, puis recompilez." />
+    <Message Importance="high" Text="Trancheur : DLL SolidWorks utilisees depuis $(SolidWorksApiPath)" />
+  </Target>
+
+</Project>

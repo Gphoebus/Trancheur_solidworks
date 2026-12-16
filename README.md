@@ -14,7 +14,7 @@ Le projet a été conçu pour l'enseignement en **terminale STI2D et NSI**.
 
 ## 📸 Aperçu
 
-![Trancheur dans SolidWorks](docs/images/defaut.PNG)
+docs/images/defaut.PNG
 
 ---
 

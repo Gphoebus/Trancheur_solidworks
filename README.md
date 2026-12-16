@@ -14,7 +14,7 @@ Le projet a été conçu pour l'enseignement en **terminale STI2D et NSI**.
 
 ## 📸 Aperçu
 
-docs/images/defaut.PNG
+![Schéma](docs/images/defaut.PNG)
 
 ---
 
